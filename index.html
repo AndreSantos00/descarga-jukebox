@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descarga Jukebox</title>
+<meta name="description" content="Herramientas para rockolas: descarga de videos, catálogo y verificador de canciones repetidas.">
+<link rel="icon" type="image/png" href="img/logo_selo_64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Identidad "Dark Vintage Copper & Brushed Metal" (Manual de Marca Descarga Jukebox) */
+  :root {
+    --onyx: #0D0E11; --painel: #14161B; --borda: #262931; --filete: rgba(200,138,85,.22);
+    --texto: #ECE6DE; --suave: #A39E98;
+    --cobre: #C88A55; --cobre-escuro: #8C562B; --cobre-claro: #E5B283; --ok: #2EBD85;
+    --f-titulo: "Montserrat", "Segoe UI", system-ui, sans-serif;
+    --f-texto: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--onyx); color: var(--texto); font: 16px/1.6 var(--f-texto); }
+  a { color: var(--cobre-claro); }
+  .cont { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  header { border-bottom: 1px solid var(--filete); background: linear-gradient(#121418, var(--onyx)); }
+  .topo { display: flex; align-items: center; gap: 14px; padding: 14px 0; }
+  .topo img { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 0 0 1px var(--filete), 0 4px 14px rgba(0,0,0,.6); }
+  .marca { font: 800 19px/1.1 var(--f-titulo); letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+    background: linear-gradient(180deg, var(--cobre-claro), var(--cobre) 55%, var(--cobre-escuro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .topo nav { margin-left: auto; display: flex; gap: 22px; }
+  .topo nav a { color: var(--suave); text-decoration: none; font: 700 12px var(--f-titulo); letter-spacing: .1em; text-transform: uppercase; }
+  .topo nav a:hover { color: var(--cobre-claro); }
+
+  .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: center; padding: 72px 0 64px; }
+  .hero h1 { margin: 0 0 16px; font: 800 44px/1.1 var(--f-titulo); letter-spacing: .01em; }
+  .hero h1 span { color: var(--cobre); }
+  .hero p { margin: 0 0 28px; color: var(--suave); font-size: 18px; max-width: 34em; }
+  .hero .selo { justify-self: center; width: min(220px, 60vw); aspect-ratio: 1; border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--filete), 0 24px 60px rgba(0,0,0,.7), 0 0 80px rgba(200,138,85,.12); }
+  .botoes { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 8px; text-decoration: none;
+    font: 700 14px var(--f-titulo); letter-spacing: .04em; color: #1A0F06;
+    background: linear-gradient(180deg, var(--cobre-claro), var(--cobre) 45%, var(--cobre-escuro)); box-shadow: 0 4px 14px rgba(200,138,85,.25); }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.sec { background: transparent; color: var(--texto); border: 1px solid var(--borda); box-shadow: none; }
+  .btn.sec:hover { border-color: var(--cobre); color: var(--cobre-claro); }
+
+  section { padding: 56px 0; border-top: 1px solid var(--borda); }
+  h2 { margin: 0 0 8px; font: 700 13px var(--f-titulo); text-transform: uppercase; letter-spacing: .14em; color: var(--cobre); }
+  .titulo { margin: 0 0 32px; font: 800 28px/1.2 var(--f-titulo); }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; padding: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03); }
+  .card h3 { margin: 0 0 8px; font: 700 16px var(--f-titulo); }
+  .card p { margin: 0; color: var(--suave); font-size: 15px; }
+  .icone { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-bottom: 14px; border-radius: 9px;
+    background: rgba(200,138,85,.12); border: 1px solid var(--filete); color: var(--cobre-claro); }
+  .icone svg { width: 20px; height: 20px; }
+
+  .descarga { display: flex; flex-direction: column; gap: 14px; }
+  .descarga .meta { font: 500 12px var(--f-mono); color: var(--suave); }
+  .descarga .btn { align-self: flex-start; margin-top: auto; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font: 700 11px var(--f-titulo); letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ok); border: 1px solid rgba(46,189,133,.35); }
+
+  ol.passos { margin: 0; padding: 0; list-style: none; counter-reset: p; display: grid; gap: 14px; }
+  ol.passos li { counter-increment: p; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+  ol.passos li::before { content: counter(p); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    font: 700 14px var(--f-mono); color: var(--cobre-claro); border: 1px solid var(--filete); background: var(--painel); }
+  ol.passos b { color: var(--texto); }
+  ol.passos li span { color: var(--suave); }
+  code { font: 500 14px var(--f-mono); background: var(--painel); border: 1px solid var(--borda); padding: 1px 6px; border-radius: 5px; color: var(--cobre-claro); }
+  .aviso { margin-top: 24px; padding: 14px 18px; border-left: 3px solid var(--cobre); background: var(--painel); border-radius: 0 8px 8px 0; color: var(--suave); font-size: 15px; }
+
+  footer { padding: 28px 0 40px; border-top: 1px solid var(--borda); color: var(--suave); font-size: 14px; }
+  footer .cont { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .assinatura { font: 700 14px var(--f-titulo); color: var(--cobre); letter-spacing: .08em; }
+
+  @media (max-width: 760px) {
+    .cont { padding: 0 16px; }
+    .topo nav { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 40px 0; gap: 28px; text-align: center; }
+    .hero h1 { font-size: 32px; }
+    .hero p { margin-left: auto; margin-right: auto; font-size: 16px; }
+    .hero .selo { grid-row: 1; width: 160px; }
+    .botoes { justify-content: center; }
+    section { padding: 40px 0; }
+    .titulo { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="cont topo">
+    <img src="img/logo_selo_160.png" alt="">
+    <a class="marca" href="#">Descarga Jukebox</a>
+    <nav>
+      <a href="#funciones">Funciones</a>
+      <a href="#descargas">Descargas</a>
+      <a href="#como-usar">Cómo usar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="cont hero">
+    <div>
+      <h1>Tu rockola al día, <span>sin canciones repetidas</span>.</h1>
+      <p>Herramientas para administrar la música de las rockolas: descarga de videos en 720p, catálogo organizado por artista con portada, y un verificador que encuentra carpetas y canciones repetidas en el disco.</p>
+      <div class="botoes">
+        <a class="btn" href="#descargas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Descargar el verificador
+        </a>
+        <a class="btn sec" href="#como-usar">Cómo funciona</a>
+      </div>
+    </div>
+    <img class="selo" src="img/logo_selo_160.png" alt="Logo Descarga Jukebox">
+  </div>
+
+  <section id="funciones">
+    <div class="cont">
+      <h2>Funciones</h2>
+      <p class="titulo">Todo lo que la rockola necesita</p>
+      <div class="grade">
+        <div class="card">
+          <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>
+          <h3>Descarga en 720p</h3>
+          <p>Videos de hasta 7 minutos, sin Shorts. Cada canción queda en la carpeta del artista, con portada y nombre ordenado: «Canción (feat. Otro)».</p>
+        </div>
+        <div class="card">
+          <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <h3>Catálogo y rankings</h3>
+          <p>Carga la lista de actualización, revisa cada canción en Deezer y descarga solo las que faltan. Rankings de Chile, América Latina y el mundo.</p>
+        </div>
+        <div class="card">
+          <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div>
+          <h3>Verificador de repetidas</h3>
+          <p>Encuentra archivos idénticos, la misma canción con otro nombre y álbumes repetidos. Mueve las copias a <code>_DUPLICADOS</code>: nada se borra.</p>
+        </div>
+        <div class="card">
+          <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+          <h3>Copia rápida por cmd</h3>
+          <p>Pasa las canciones nuevas del pendrive al PC con robocopy, mucho más rápido que el Explorador. Lo que ya existe se salta.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="descargas">
+    <div class="cont">
+      <h2>Descargas</h2>
+      <p class="titulo">Para el PC de la rockola</p>
+      <div class="grade">
+        <div class="card descarga">
+          <span class="tag">Windows 7 · 8 · 10 · 11</span>
+          <h3>Instalador del Verificador</h3>
+          <p>Instala en <code>C:\VerificadorRockola</code> y crea el acceso directo «Verificador Rockola» en el escritorio. No necesita instalar nada más.</p>
+          <span class="meta">instalar-verificador-rockola.exe · 72 KB</span>
+          <a class="btn" href="descargas/instalar-verificador-rockola.exe" download>Descargar instalador</a>
+        </div>
+        <div class="card descarga">
+          <span class="tag">Windows XP · 7 · 10 · 11</span>
+          <h3>Copiar canciones (cmd)</h3>
+          <p>Ponlo en la raíz del pendrive junto a la carpeta <code>NOVAS</code>. Copia al PC solo los archivos nuevos y guarda un registro de la copia.</p>
+          <span class="meta">COPIAR MUSICAS.bat · 2 KB</span>
+          <a class="btn" href="descargas/COPIAR%20MUSICAS.bat" download>Descargar .bat</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-usar">
+    <div class="cont">
+      <h2>Cómo usar</h2>
+      <p class="titulo">Revisar las carpetas del disco en 3 pasos</p>
+      <ol class="passos">
+        <li><div><b>Instala el verificador.</b> <span>Copia el instalador al pendrive, ábrelo en el PC de la rockola y confirma.</span></div></li>
+        <li><div><b>Elige la carpeta de música del PC.</b> <span>Abre «Verificador Rockola». Si solo quieres revisar el disco, cancela la pregunta de la carpeta de canciones nuevas.</span></div></li>
+        <li><div><b>Mira el informe.</b> <span>Se abre en el navegador con las carpetas y canciones repetidas. Si quieres, el verificador mueve las copias a <code>_DUPLICADOS</code>, al lado de la carpeta de música.</span></div></li>
+      </ol>
+      <p class="aviso">Si Windows pregunta por «Windows Script Host» o «cscript», permítelo: es parte del propio Windows. Si el instalador pide permiso, haz clic derecho y elige «Ejecutar como administrador».</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="cont">
+    <span>Descarga Jukebox · herramientas para rockolas</span>
+    <span class="assinatura">★ aas ★</span>
+  </div>
+</footer>
+
+</body>
+</html>
